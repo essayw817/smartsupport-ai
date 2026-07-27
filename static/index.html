@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartSupport AI</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#eef2f7;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.chat-container{
+    width:450px;
+    height:650px;
+    background:white;
+    border-radius:15px;
+    box-shadow:0 8px 20px rgba(0,0,0,.2);
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+}
+
+.header{
+    background:#2563eb;
+    color:white;
+    text-align:center;
+    padding:18px;
+    font-size:22px;
+    font-weight:bold;
+}
+
+.chat-box{
+    flex:1;
+    overflow-y:auto;
+    padding:20px;
+    background:#f9fafb;
+}
+
+.message{
+    margin-bottom:15px;
+    padding:12px;
+    border-radius:10px;
+    max-width:80%;
+}
+
+.user{
+    background:#2563eb;
+    color:white;
+    margin-left:auto;
+}
+
+.bot{
+    background:#e5e7eb;
+    color:black;
+}
+
+.input-area{
+    display:flex;
+    padding:15px;
+    border-top:1px solid #ddd;
+}
+
+input{
+    flex:1;
+    padding:12px;
+    border:1px solid #ccc;
+    border-radius:8px;
+    font-size:16px;
+}
+
+button{
+    margin-left:10px;
+    padding:12px 20px;
+    background:#2563eb;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#1d4ed8;
+}
+</style>
+
+</head>
+<body>
+
+<div class="chat-container">
+
+<div class="header">
+🤖 SmartSupport AI
+</div>
+
+<div class="chat-box" id="chatBox">
+<div class="message bot">
+Hello! How can I help you today?
+</div>
+</div>
+
+<div class="input-area">
+<input
+id="question"
+type="text"
+placeholder="Type your message..."
+onkeypress="if(event.key==='Enter') askAI();">
+
+<button onclick="askAI()">Send</button>
+</div>
+
+</div>
+
+<script>
+
+async function askAI(){
+
+let question=document.getElementById("question").value;
+
+if(question==="") return;
+
+let chat=document.getElementById("chatBox");
+
+chat.innerHTML +=
+`<div class="message user">${question}</div>`;
+
+document.getElementById("question").value="";
+
+chat.innerHTML +=
+`<div class="message bot" id="loading">Thinking...</div>`;
+
+chat.scrollTop=chat.scrollHeight;
+
+try{
+
+const response=await fetch("http://127.0.0.1:8000/ask",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({question:question})
+});
+
+const data=await response.json();
+
+document.getElementById("loading").remove();
+
+chat.innerHTML +=
+`<div class="message bot">${data.answer}</div>`;
+
+}
+catch(error){
+
+document.getElementById("loading").innerHTML=
+"Error connecting to server.";
+
+}
+
+chat.scrollTop=chat.scrollHeight;
+
+}
+
+</script>
+
+</body>
+</html>
