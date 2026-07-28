@@ -1,3 +1,5 @@
+from database import SessionLocal, engine
+from models import Base, Chat
 from fastapi import FastAPI
 from dotenv import load_dotenv
 import os
@@ -11,6 +13,7 @@ from fastapi.responses import FileResponse
 load_dotenv()
 
 app = FastAPI()
+Base.metadata.create_all(bind=engine)
 
 # Create Gemini client
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
@@ -21,15 +24,22 @@ class Question(BaseModel):
 def home():
     return FileResponse("static/index.html")
 
-@app.post("/ask")
-def ask(q: Question):
- try:
+@app.get("/ask")
+def ask(question: str):
     response = client.models.generate_content(
-        model="gemini-flash-latest",
-        contents=f"""You are a helpful, friendly customer support assistant for SmartSupport AI.Keep answers clear, concise(2-4 sentences), and professional. If you don't know something, say so honestly instead of guessing.
-        
-        Customer question:{q.question}""",
+        model="gemini-2.5-flash",
+        contents=question
     )
+
+    db = SessionLocal()
+
+    chat = Chat(
+        question=question,
+        answer=response.text
+    )
+
+    db.add(chat)
+    db.commit()
+    db.close()
+
     return {"answer": response.text}
- except Exception as e:
-    return{"error":str(e)}
