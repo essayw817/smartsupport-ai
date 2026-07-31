@@ -24,17 +24,17 @@ class Question(BaseModel):
 def home():
     return FileResponse("static/index.html")
 
-@app.get("/ask")
-def ask(question: str):
+@app.post("/ask")
+def ask(q:Question):
     response = client.models.generate_content(
         model="gemini-2.5-flash",
-        contents=question
+        contents=q.question
     )
 
     db = SessionLocal()
 
     chat = Chat(
-        question=question,
+        question=q.question,
         answer=response.text
     )
 
