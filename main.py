@@ -26,9 +26,25 @@ def home():
 
 @app.post("/ask")
 def ask(q:Question):
+    prompt = f"""
+You are a helpful AI tutor.
+
+Answer the user's question in simple English.
+
+Rules:
+- Use short paragraphs.
+- Avoid technical jargon unless necessary.
+- Do not use Markdown (** or ##).
+- Do not use LaTeX or mathematical symbols like $...$.
+- If the answer is long, summarize it.
+- Explain as if you are teaching a beginner.
+
+Question:
+{q.question}
+"""
     response = client.models.generate_content(
         model="gemini-3.6-flash",
-        contents=q.question
+        contents=prompt
     )
 
     db = SessionLocal()
